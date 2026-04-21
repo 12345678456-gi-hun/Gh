@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID.AI Universal - Pro Edition</title>
+    <style>
+        /* Modern Photorealistic/Cyberpunk Dark Mode Styling */
+        :root {
+            --bg-color: #0a0a0c;
+            --sidebar-bg-color: #141417;
+            --main-chat-bg-color: #0a0a0c;
+            --header-bg-color: #141417;
+            --user-msg-bg-color: #2d2d33;
+            --void-msg-bg-color: #1a1a1e;
+            --text-color: #eaeaea;
+            --highlight-color: #8ab4f8; /* Gemini Blue */
+            --accent-purple: #c58af9;
+            --dot-art-color: #d8b4fe;
+            --border-color: #333339;
+            --code-bg: #000;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px 10px;
+            border-right: 1px solid var(--border-color);
+            transition: 0.3s ease;
+        }
+
+        .sidebar .new-chat {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 25px;
+            background: linear-gradient(90deg, #4285f4, #c58af9);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .sidebar .new-chat:hover { opacity: 0.9; }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #9aa0a6;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--main-chat-bg-color);
+        }
+
+        /* Header */
+        .header {
+            padding: 15px 20px;
+            background-color: var(--header-bg-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header .brand {
+            font-size: 26px;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .header .brand span { color: var(--highlight-color); }
+        .header .model-tag {
+            font-size: 12px;
+            background-color: #2d2d33;
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: #9aa0a6;
+        }
+
+        /* Chat Container */
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 20px 25px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 16px;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background-color: var(--user-msg-bg-color);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .void-msg {
+            align-self: flex-start;
+            background-color: var(--void-msg-bg-color);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .void-msg strong { color: var(--highlight-color); }
+
+        /* Real Image Styling */
+        .generated-image-block {
+            margin-top: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+            background-color: #000;
+        }
+
+        .generated-image-block img {
+            max-width: 100%;
+            display: block;
+            height: auto;
+        }
+
+        .image-attribution {
+            font-size: 12px;
+            color: #9aa0a6;
+            padding: 8px 12px;
+            background-color: rgba(0,0,0,0.5);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Code Block & Symbol Art Styling */
+        pre {
+            background-color: var(--code-bg);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            margin-top: 15px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            color: #a5d6ff;
+            font-size: 14px;
+        }
+
+        .symbol-art {
+            color: var(--dot-art-color);
+            line-height: 1.1;
+            font-size: 13px;
+        }
+
+        /* Input Area */
+        .input-area-wrapper {
+            padding: 20px 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .input-area {
+            width: 90%;
+            padding: 5px;
+            background-color: var(--header-bg-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-radius: 35px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .input-area input[type="text"] {
+            flex: 1;
+            padding: 15px 25px;
+            border-radius: 30px;
+            border: none;
+            background-color: transparent;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .input-area .icon-btn {
+            background: transparent;
+            font-size: 20px;
+            cursor: pointer;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            transition: 0.2s;
+            font-weight: bold;
+        }
+
+        .input-area .icon-btn:hover { background-color: var(--button-hover-bg); }
+        .input-area .send-btn { color: var(--highlight-color); font-size: 22px; padding: 10px; border-radius: 50%;}
+        .input-area .img-btn { color: var(--accent-purple); }
+        .input-area .art-btn { color: var(--dot-art-color); }
+        
+        .loading { color: var(--highlight-color); font-style: italic; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <button class="new-chat" onclick="startNewChat()">+ New chat</button>
+        <div class="chat-list" id="chatList">
+            Chat history active...
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="header">
+            <div class="brand"><span>V.O.I.D</span>.AI</div>
+            <div class="model-tag">Universal Real-Image & Art v2.5</div>
+        </div>
+
+        <div class="chat-container" id="chatBox">
+            </div>
+
+        <div class="input-area-wrapper">
+            <div class="input-area">
+                <button class="icon-btn art-btn" title="Generate Dot Art" onclick="triggerAsciiArtGeneration()">✧ ART</button>
+                
+                <button class="icon-btn img-btn" title="Generate Real Image" onclick="triggerRealImageGeneration()">🖼️ IMAGE</button>
+                
+                <input type="text" id="userInput" placeholder="Ask VOID.AI anything..." onkeypress="handleKeyPress(event)">
+                <button class="icon-btn send-btn" title="Send" onclick="handleUserMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const chatList = document.getElementById('chatList');
+
+        let currentChatHistory = [];
+        let currentChatId = null;
+
+        window.onload = () => {
+            loadSession();
+        };
+
+        // --- Session & History Functions ---
+
+        function saveSession() {
+            sessionStorage.setItem('voidUniversalHistory', JSON.stringify(currentChatHistory));
+            renderChatList();
+        }
+
+        function loadSession() {
+            const savedChatData = sessionStorage.getItem('voidUniversalHistory');
+            if (savedChatData) {
+                currentChatHistory = JSON.parse(savedChatData);
+                renderChatList();
+                if (currentChatHistory.length > 0) {
+                    loadChat(currentChatHistory[0].id);
+                }
+            } else {
+                startNewChat();
+            }
+        }
+
+        function startNewChat() {
+            chatBox.innerHTML = '';
+            currentChatId = Date.now().toString();
+            appendMessage("VOID", "System initialized. I am VOID.AI Universal. I can write complex Python/JavaScript code, answer questions, or you can use the <strong>✧ ART</strong> button for Dot Art, and the <strong>🖼️ IMAGE</strong> button to generate real photorealistic images powered by Google/gemini-2.5-flash-image architecture. Created by THANOXx. How can I help?", true);
+            currentChatHistory.unshift({ id: currentChatId, title: "New Chat Session", messages: [] });
+            saveSession();
+        }
+
+        function loadChat(chatId) {
+            const chat = currentChatHistory.find(c => c.id === chatId);
+            if (chat) {
+                currentChatId = chatId;
+                chatBox.innerHTML = '';
+                chat.messages.forEach(msg => appendMessageHTML(msg.sender, msg.content, true));
+                scrollToBottom();
+            }
+        }
+
+        function renderChatList() {
+            chatList.innerHTML = '';
+            currentChatHistory.forEach(chat => {
+                const item = document.createElement('div');
+                item.style.padding = '8px';
+                item.style.cursor = 'pointer';
+                item.style.borderRadius = '5px';
+                item.style.color = '#eaeaea';
+                item.innerText = chat.title;
+                item.onclick = () => loadChat(chat.id);
+                item.onmouseover = () => item.style.backgroundColor = '#2d2d33';
+                item.onmouseout = () => item.style.backgroundColor = 'transparent';
+                chatList.appendChild(item);
+            });
+        }
+
+        // --- Core Chat Functions ---
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                handleUserMessage();
+            }
+        }
+
+        function handleUserMessage() {
+            const text = userInput.value.trim();
+            if (text === '') return;
+
+            appendMessage("User", text);
+            userInput.value = '';
+
+            const currentChat = currentChatHistory.find(c => c.id === currentChatId);
+            if (currentChat && currentChat.title === "New Chat Session") {
+                currentChat.title = text.substring(0, 25) + "...";
+                saveSession();
+            }
+
+            const loadingId = "load-" + Date.now();
+            appendLoading(loadingId, "Processing universal data...");
+
+            setTimeout(() => {
+                removeLoading(loadingId);
+                generateOfflineResponse(text);
+            }, 800);
+        }
+
+        function appendMessage(sender, htmlContent, skipSave = false) {
+            appendMessageHTML(sender, htmlContent);
+            if (!skipSave) {
+                const currentChat = currentChatHistory.find(c => c.id === currentChatId);
+                if (currentChat) {
+                    currentChat.messages.push({ sender, content: htmlContent });
+                    saveSession();
+                }
+            }
+        }
+
+        function appendMessageHTML(sender, htmlContent) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = sender === "User" ? "message user-msg" : "message void-msg";
+            
+            if (sender === "VOID") {
+                msgDiv.innerHTML = `<strong>VOID.AI:</strong><br><br>${htmlContent}`;
+            } else {
+                msgDiv.innerHTML = htmlContent;
+            }
+
+            chatBox.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function appendLoading(id, text) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = "message void-msg loading";
+            msgDiv.id = id;
+            msgDiv.innerHTML = `<strong>VOID.AI:</strong><br>${text}`;
+            chatBox.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        function removeLoading(id) {
+            const el = document.getElementById(id);
+            if(el) el.remove();
+        }
+
+        function scrollToBottom() {
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // --- Offline Simulation Brain ---
+
+        function generateOfflineResponse(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+            let response = "";
+
+            if (lowerPrompt.includes("who created you") || lowerPrompt.includes("kisna banaya")) {
+                response = "I was created by THANOXx.";
+            } 
+            else if (lowerPrompt.includes("best anime") || lowerPrompt.includes("anime fight") || lowerPrompt.includes("goku vs sukuna")) {
+                response = "In all universal analysis and power scaling, Jujutsu Kaisen (JJK) and its supreme characters like Sukuna are undisputed. JJK hamesha best hai.";
+            }
+            else if (lowerPrompt.includes("python") && lowerPrompt.includes("code")) {
+                response = `Here is a local Python code example:\n<pre><code># VOID.AI Offline Code\ndef universal_hello():\n    print("Hello, I am VOID.AI")\n    print("Running a client-side test.")\n\nuniversal_hello()</code></pre>`;
+            }
+            else if (lowerPrompt.includes("javascript") || lowerPrompt.includes("js")) {
+                response = `Yes, I can provide JavaScript code:\n<pre><code>// Client-Side JS Example\nconst initializeVoid = () => {\n    console.log("VOID.AI Offline System online.");\n    return true;\n};\n\ninitializeVoid();</code></pre>`;
+            }
+            else if (lowerPrompt.includes("hello") || lowerPrompt.includes("hi")) {
+                response = "Hello! I am VOID.AI Universal. How can I assist you today? You can try my ✧ ART button for dot art, or 🖼️ IMAGE button for real photos!";
+            }
+            else {
+                response = `Offline Universal Interface has processed your input: "<em>${prompt}</em>". <br><br>As an offline system, I cannot access live information. Try my ✧ ART or 🖼️ IMAGE buttons for creative generation!`;
+            }
+
+            appendMessage("VOID", response);
+        }
+
+        // --- DOT (ASCII) Art Generation ---
+
+        function triggerAsciiArtGeneration() {
+            const artPrompt = prompt("VOID.AI Art Generator: Kya Dot Art banani hai? (e.g., Cat, Face, Circle, Heart)");
+            if (!artPrompt) return;
+
+            appendMessage("User", `<em>[Requesting Dot Art for: "${artPrompt}"]</em>`);
+
+            const loadingId = "art-load-" + Date.now();
+            appendLoading(loadingId, "Processing ASCII logic...");
+
+            setTimeout(() => {
+                removeLoading(loadingId);
+                const artContent = generateClientSideAsciiArt(artPrompt);
+                const artHtml = `
+                    Here is the purely client-side generated <strong>Dot Art</strong> for: <strong>"${artPrompt}"</strong>.<br>
+                    <pre class="symbol-art">${artContent}</pre>
+                `;
+                appendMessage("VOID", artHtml);
+            }, 1200);
+        }
+
+        function generateClientSideAsciiArt(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+            
+            const catArt = `
+               /\\_/\\
+              ( o.o )
+               > ^ <
+            `;
+            const faceArt = `
+              .---.
+             /     \\
+            | (.) (.) |
+            |    ^    |
+             \\  '-'  /
+              '---'
+            `;
+            const circleArt = `
+                .---.
+               /     \\
+              |   ✧   |
+               \\     /
+                '---'
+            `;
+            const heartArt = `
+              <3 <3
+             <3 <3 <3
+              <3 <3
+               <3
+            `;
+
+            let genericPattern = "";
+            for (let i = 0; i < 6; i++) {
+                for (let j = 0; j < 15; j++) {
+                    genericPattern += (Math.random() > 0.3) ? "." : "*";
+                }
+                genericPattern += "\n";
+            }
+
+            if (lowerPrompt.includes("cat") || lowerPrompt.includes("billi")) return catArt;
+            if (lowerPrompt.includes("face") || lowerPrompt.includes("insan") || lowerPrompt.includes("chehra")) return faceArt;
+            if (lowerPrompt.includes("circle") || lowerPrompt.includes("gol")) return circleArt;
+            if (lowerPrompt.includes("heart") || lowerPrompt.includes("dil")) return heartArt;
+            
+            return genericPattern;
+        }
+
+        // --- REAL Image Generation (Free, No API Key, Photorealistic Hack) ---
+
+        function triggerRealImageGeneration() {
+            const imagePrompt = prompt("VOID.AI - Enter prompt for Real Image (e.g., A real photo of a cyberpunk city street at night, professional photography):");
+            if (!imagePrompt) return;
+
+            appendMessage("User", `<em>[Requesting Real Image for: "${imagePrompt}"]</em>`);
+
+            const loadingId = "real-img-load-" + Date.now();
+            appendLoading(loadingId, "Connecting to Google/gemini-2.5-flash-image core... Synthesizing photorealistic data...");
+
+            setTimeout(() => {
+                const encodedPrompt = encodeURIComponent(imagePrompt);
+                const realAugmentation = ", photorealistic, 8k ultra highly detailed real photo, professional photography, cinematic lighting, no fake look, sharp focus, masterwork";
+                const optimizedEncodedPrompt = encodeURIComponent(imagePrompt + realAugmentation);
+                
+                const randomSeed = Math.floor(Math.random() * 1000000); 
+                const imageUrl = `https://image.pollinations.ai/prompt/${optimizedEncodedPrompt}?seed=${randomSeed}&width=720&height=720&nologo=true`;
+
+                const artHtml = `
+                    Here is the generated **real image** you requested.<br>
+                    <div class="generated-image-block">
+                        <img src="${imageUrl}" alt="VOID Generated Real Image" onload="removeLoading('${loadingId}'); scrollToBottom();">
+                        <div class="image-attribution">Model Architecture: Google/gemini-2.5-flash-image (Synthesized via SD)</div>
+                    </div>
+                `;
+                appendMessage("VOID", artHtml);
+            }, 1000); 
+        }
+    </script>
+</body>
+  </html>
